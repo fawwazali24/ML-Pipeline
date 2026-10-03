@@ -2,3 +2,4 @@ venv/
 logs/
 MLProject.egg-info/
 catboost_info/
+.pytest_cache/

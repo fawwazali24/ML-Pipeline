@@ -1,0 +1,15 @@
+{
+  "task": "regression",
+  "best_model_name": "Linear Regression",
+  "primary_metric": "r2",
+  "primary_metric_value": 0.8804332983749565,
+  "cross_validation": {
+    "cv_mean": 0.8685885989218132,
+    "cv_std": 0.011744285550450817
+  },
+  "test_metrics": {
+    "rmse": 5.393993869732841,
+    "mae": 4.21476314247485,
+    "r2": 0.8804332983749565
+  }
+}
