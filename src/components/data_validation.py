@@ -20,6 +20,32 @@ class DataValidation:
             if column in df.columns
         }
 
+    def validate_feature_ranges(self, df: pd.DataFrame) -> pd.DataFrame:
+        try:
+            validated_df = df.copy()
+            for column, feature_range in self.config.get("feature_ranges", {}).items():
+                if column not in validated_df.columns:
+                    raise ValueError(f"Missing ranged feature column '{column}'.")
+
+                numeric_values = pd.to_numeric(validated_df[column], errors="coerce")
+                invalid_values = validated_df[column].notna() & numeric_values.isna()
+                if invalid_values.any():
+                    raise ValueError(f"Non-numeric value detected in ranged feature column '{column}'.")
+
+                min_value = feature_range.get("min")
+                max_value = feature_range.get("max")
+                if min_value is not None and (numeric_values < min_value).any():
+                    raise ValueError(f"Values below {min_value} detected in feature column '{column}'.")
+                if max_value is not None and (numeric_values > max_value).any():
+                    raise ValueError(f"Values above {max_value} detected in feature column '{column}'.")
+                validated_df[column] = numeric_values
+
+            return validated_df
+        except Exception as exc:
+            if isinstance(exc, CustomException):
+                raise
+            raise CustomException(exc, sys)
+
     def validate(self, df: pd.DataFrame, stage_name: str = "dataset") -> pd.DataFrame:
         try:
             target_column = self.config.get("target_column")
@@ -53,6 +79,8 @@ class DataValidation:
                 if coerced.isna().any():
                     raise CustomException(f"Non-numeric value detected in numeric column '{column}'.", sys)
                 df[column] = coerced
+
+            df = self.validate_feature_ranges(df)
 
             score_range = self.config.get("score_ranges", {}).get(target_column, {})
             if score_range:

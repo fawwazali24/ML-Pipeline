@@ -2,6 +2,7 @@ import sys
 
 import pandas as pd
 
+from src.components.data_validation import DataValidation
 from src.config import load_model_config
 from src.exception import CustomException
 from src.utils import load_object
@@ -16,7 +17,8 @@ class PredictPipeline:
             model = load_object(file_path=self.config["model_path"])
             preprocessor = load_object(file_path=self.config["preprocessor_path"])
             feature_columns = list(self.config["feature_columns"])
-            data_scaled = preprocessor.transform(features[feature_columns])
+            feature_data = DataValidation(self.config).validate_feature_ranges(features[feature_columns])
+            data_scaled = preprocessor.transform(feature_data)
             preds = model.predict(data_scaled)
             return preds
         except Exception as e:

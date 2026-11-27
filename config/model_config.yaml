@@ -31,6 +31,13 @@ score_ranges:
   math_score:
     min: 0
     max: 100
+feature_ranges:
+  reading_score:
+    min: 0
+    max: 100
+  writing_score:
+    min: 0
+    max: 100
 preprocessor_path: artifacts/preprocessor.pkl
 model_path: artifacts/model.pkl
 model_metadata_path: artifacts/model_metadata.json

@@ -73,6 +73,28 @@ def _validate_config(config: Dict[str, Any]) -> Dict[str, Any]:
         if "min" in target_range and "max" in target_range and target_range["min"] >= target_range["max"]:
             raise ValueError(f"Invalid score range for '{target_column}'.")
 
+    feature_ranges = config.get("feature_ranges", {})
+    if not isinstance(feature_ranges, dict):
+        raise ValueError("Feature ranges must be a dictionary.")
+    for column, feature_range in feature_ranges.items():
+        if column not in feature_columns:
+            raise ValueError(f"Feature range configured for non-feature column '{column}'.")
+        if column not in numeric_columns:
+            raise ValueError(f"Feature range can only be configured for numeric column '{column}'.")
+        if not isinstance(feature_range, dict) or not feature_range:
+            raise ValueError(f"Feature range for '{column}' must define min and/or max.")
+        if set(feature_range) - {"min", "max"}:
+            raise ValueError(f"Feature range for '{column}' may only define min and max.")
+        for bound, value in feature_range.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"Feature range '{bound}' for '{column}' must be numeric.")
+        if (
+            "min" in feature_range
+            and "max" in feature_range
+            and feature_range["min"] >= feature_range["max"]
+        ):
+            raise ValueError(f"Invalid feature range for '{column}'.")
+
     return config
 
 
